@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Password Vault</title>
+<style>
+body {
+  background: black;
+  color: #00ff00;
+  font-family: monospace;
+  text-align: center;
+}
+
+.container {
+  margin-top: 50px;
+}
+
+input, button {
+  margin: 5px;
+  padding: 10px;
+  background: black;
+  color: #00ff00;
+  border: 1px solid #00ff00;
+}
+
+button:hover {
+  background: #00ff00;
+  color: black;
+}
+
+#output {
+  margin-top: 20px;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>> PASSWORD VAULT</h1>
+
+  <div id="loginDiv">
+    <input type="password" id="master" placeholder="Enter Master Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="appDiv" style="display:none;">
+    <input id="app" placeholder="App Name"><br>
+    <input id="user" placeholder="Username"><br>
+    <input id="pass" type="password" placeholder="Password"><br>
+
+    <button onclick="saveData()">SAVE</button>
+    <button onclick="viewData()">VIEW</button>
+    <button onclick="searchData()">SEARCH</button>
+
+    <div id="output"></div>
+  </div>
+</div>
+
+<script>
+// MASTER PASSWORD SETUP
+if (!localStorage.getItem("master")) {
+  let pw = prompt("Create Master Password:");
+  localStorage.setItem("master", pw);
+}
+
+// LOGIN
+function login() {
+  let input = document.getElementById("master").value;
+  let saved = localStorage.getItem("master");
+
+  if (input === saved) {
+    document.getElementById("loginDiv").style.display = "none";
+    document.getElementById("appDiv").style.display = "block";
+  } else {
+    alert("Wrong Password!");
+  }
+}
+
+// SAVE
+function saveData() {
+  let app = document.getElementById("app").value;
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
+
+  let data = JSON.parse(localStorage.getItem("vault")) || {};
+  data[app] = user + " | " + pass;
+
+  localStorage.setItem("vault", JSON.stringify(data));
+  alert("Saved!");
+}
+
+// VIEW
+function viewData() {
+  let data = JSON.parse(localStorage.getItem("vault")) || {};
+  let output = "";
+
+  for (let key in data) {
+    output += key + "\n" + data[key] + "\n\n";
+  }
+
+  document.getElementById("output").innerText = output;
+}
+
+// SEARCH
+function searchData() {
+  let app = prompt("Enter app name:");
+  let data = JSON.parse(localStorage.getItem("vault")) || {};
+
+  if (data[app]) {
+    document.getElementById("output").innerText = app + "\n" + data[app];
+  } else {
+    alert("Not found!");
+  }
+}
+</script>
+
+</body>
+</html>
